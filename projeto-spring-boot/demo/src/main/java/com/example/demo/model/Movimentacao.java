@@ -1,4 +1,4 @@
-package main.java.com.example.demo.model;
+package com.example.demo.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -13,7 +13,7 @@ public class Movimentacao {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_movimentacao")
-    private Long idMovimentacao;
+    private Long id;
 
     @NotBlank(message = "O tipo de movimentação é obrigatório")
     @Column(nullable = false, length = 20)
@@ -45,8 +45,8 @@ public class Movimentacao {
         }
     }
 
-    public Long getIdMovimentacao() { return idMovimentacao; }
-    public void setIdMovimentacao(Long idMovimentacao) { this.idMovimentacao = idMovimentacao; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
     public String getTipo() { return tipo; }
     public void setTipo(String tipo) { this.tipo = tipo; }

@@ -15,7 +15,7 @@ public class Categoria {
     @Column(name = "id_categoria")
     private Long id;
 
-    @Notblank(message = "Nome é obrigatório")
+    @NotBlank(message = "Nome é obrigatório")
     @Column(nullable = false, length = 100)
     private String nome;
 

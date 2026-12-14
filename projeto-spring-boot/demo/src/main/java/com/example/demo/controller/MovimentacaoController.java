@@ -21,14 +21,16 @@ public class MovimentacaoController {
         this.service = service;
     }
 
-    @PostMapping
+       @PostMapping
     public ResponseEntity<Movimentacao> registrar(@Valid @RequestBody MovimentacaoRequest request,
                                                   Authentication auth) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.registrar(request, auth.getName()));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(service.registrar(request.produtoId(), request.tipo(),
+                        request.quantidade(), auth.getName()));
     }
 
     @GetMapping
     public List<Movimentacao> historico() {
-        return service.historico();
+        return service.listar();
     }
 }

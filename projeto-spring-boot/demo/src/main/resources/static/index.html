@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Início - Controle de Estoque</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/index.html" class="brand">Controle de Estoque</a>
+        <div class="nav-links">
+            <a href="/index.html" class="active">Início</a>
+            <a href="/categorias.html">Categorias</a>
+            <a href="/produtos.html">Produtos</a>
+            <a href="/movimentacoes.html">Movimentações</a>
+            <a href="/historico.html">Histórico</a>
+            <form action="/logout" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger btn-sm">Sair</button>
+            </form>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1>Painel Principal</h1>
+        <div id="alert-box" class="alert"></div>
+
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <h3>Categorias Cadastradas</h3>
+                <div class="value" id="total-categorias">-</div>
+                <a href="/categorias.html" class="btn btn-primary btn-sm">Gerenciar Categorias</a>
+            </div>
+            <div class="stat-card">
+                <h3>Produtos em Catálogo</h3>
+                <div class="value" id="total-produtos">-</div>
+                <a href="/produtos.html" class="btn btn-primary btn-sm">Gerenciar Produtos</a>
+            </div>
+            <div class="stat-card">
+                <h3>Movimentações Registradas</h3>
+                <div class="value" id="total-movimentacoes">-</div>
+                <a href="/movimentacoes.html" class="btn btn-primary btn-sm">Registrar Entrada/Saída</a>
+            </div>
+        </div>
+    </main>
+    <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categorias - Controle de Estoque</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/index.html" class="brand">Controle de Estoque</a>
+        <div class="nav-links">
+            <a href="/index.html">Início</a>
+            <a href="/categorias.html" class="active">Categorias</a>
+            <a href="/produtos.html">Produtos</a>
+            <a href="/movimentacoes.html">Movimentações</a>
+            <a href="/historico.html">Histórico</a>
+            <form action="/logout" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger btn-sm">Sair</button>
+            </form>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1>Gerenciamento de Categorias</h1>
+        <div id="alert-box" class="alert"></div>
+
+        <div class="card">
+            <h2 id="titulo-form-categoria">Nova Categoria</h2>
+            <form id="form-categoria">
+                <input type="hidden" id="categoria-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="categoria-nome">Nome *</label>
+                        <input type="text" id="categoria-nome" required placeholder="Ex: Eletrônicos">
+                    </div>
+                    <div class="form-group">
+                        <label for="categoria-descricao">Descrição</label>
+                        <input type="text" id="categoria-descricao" placeholder="Descrição da categoria">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" id="btn-cancelar-categoria" class="btn btn-secondary" style="display:none;">Cancelar Edição</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Lista de Categorias</h2>
+            <div class="search-bar">
+                <input type="text" id="busca-categoria" placeholder="Pesquisar categoria pelo nome...">
+                <button type="button" id="btn-buscar-categoria" class="btn btn-primary">Pesquisar</button>
+                <button type="button" id="btn-limpar-categoria" class="btn btn-secondary">Limpar</button>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nome</th>
+                            <th>Descrição</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-categorias"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    <script src="/js/app.js"></script>
+</body>
+</html>

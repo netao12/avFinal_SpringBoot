@@ -1,4 +1,4 @@
-package main.java.com.example.demo.model;
+package com.example.demo.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
@@ -16,7 +16,7 @@ public class Produto {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_produto")
-    private Long idProduto;
+    private Long id;
 
     @NotBlank(message = "O nome do produto é obrigatório")
     @Column(nullable = false, length = 150)
@@ -47,8 +47,8 @@ public class Produto {
 
     public Produto() {}
 
-    public Long getIdProduto() { return idProduto; }
-    public void setIdProduto(Long idProduto) { this.idProduto = idProduto; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
     public String getNome() { return nome; }
     public void setNome(String nome) { this.nome = nome; }

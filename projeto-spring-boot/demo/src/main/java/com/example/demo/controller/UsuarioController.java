@@ -21,9 +21,10 @@ public class UsuarioController {
     }
 
     @PostMapping
-    public ResponseEntity<Usuario> cadastrar(@Valid @RequestBody UsuarioRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.cadastrar(request));
-    }
+public ResponseEntity<Usuario> cadastrar(@Valid @RequestBody UsuarioRequest request) {
+    return ResponseEntity.status(HttpStatus.CREATED)
+            .body(service.cadastrar(request.nome(), request.login(), request.senha()));
+}
 
     @GetMapping("/me")
     public ResponseEntity<Usuario> logado(Authentication auth) {

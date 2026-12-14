@@ -27,17 +27,18 @@ public class CategoriaController {
 
     @GetMapping("/{id}")
     public Categoria buscar(@PathVariable Long id) {
-        return service.buscarPorId(id);
+        return service.buscar(id);
     }
 
     @PostMapping
     public ResponseEntity<Categoria> criar(@Valid @RequestBody CategoriaRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.criar(request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(service.criar(request.nome(), request.descricao()));
     }
 
     @PutMapping("/{id}")
     public Categoria atualizar(@PathVariable Long id, @Valid @RequestBody CategoriaRequest request) {
-        return service.atualizar(id, request);
+        return service.atualizar(id, request.nome(), request.descricao());
     }
 
     @DeleteMapping("/{id}")

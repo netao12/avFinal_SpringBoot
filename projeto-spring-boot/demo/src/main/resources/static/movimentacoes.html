@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movimentações - Controle de Estoque</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/index.html" class="brand">Controle de Estoque</a>
+        <div class="nav-links">
+            <a href="/index.html">Início</a>
+            <a href="/categorias.html">Categorias</a>
+            <a href="/produtos.html">Produtos</a>
+            <a href="/movimentacoes.html" class="active">Movimentações</a>
+            <a href="/historico.html">Histórico</a>
+            <form action="/logout" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger btn-sm">Sair</button>
+            </form>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1>Movimentação de Estoque</h1>
+        <div id="alert-box" class="alert"></div>
+
+        <div class="card">
+            <h2>Registrar Entrada ou Saída</h2>
+            <form id="form-movimentacao">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="mov-produto">Produto *</label>
+                        <select id="mov-produto" required>
+                            <option value="">Selecione um produto...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="mov-tipo">Tipo de Movimentação *</label>
+                        <select id="mov-tipo" required>
+                            <option value="ENTRADA">ENTRADA</option>
+                            <option value="SAIDA">SAÍDA</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="mov-quantidade">Quantidade *</label>
+                        <input type="number" id="mov-quantidade" min="1" required placeholder="Maior que zero">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Confirmar Movimentação</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Saldo Atual dos Produtos</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Produto</th>
+                            <th>Categoria</th>
+                            <th>Estoque Disponível</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-saldo-produtos"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    <script src="/js/app.js"></script>
+</body>
+</html>
