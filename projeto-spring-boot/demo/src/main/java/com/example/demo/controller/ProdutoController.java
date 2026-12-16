@@ -23,7 +23,7 @@ public class ProdutoController {
 
     @GetMapping
     public List<Produto> listar(@RequestParam(required = false) String nome) {
-        return service.listar();
+        return service.listar(nome);
     }
 
     @GetMapping("/{id}")
@@ -32,15 +32,15 @@ public class ProdutoController {
     }
 
     @PostMapping
-public ResponseEntity<Produto> criar(@Valid @RequestBody ProdutoRequest request, Authentication auth) {
-    return ResponseEntity.status(HttpStatus.CREATED).body(service.criar(
-        request.nome(), request.quantidade(), request.preco(), request.categoriaId(), auth.getName()));
-}
+    public ResponseEntity<Produto> criar(@Valid @RequestBody ProdutoRequest request, Authentication auth) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.criar(
+                request.nome(), request.quantidade(), request.preco(), request.categoriaId(), auth.getName()));
+    }
 
-@PutMapping("/{id}")
-public Produto atualizar(@PathVariable Long id, @Valid @RequestBody ProdutoRequest request) {
-    return service.atualizar(id, request.nome(), request.preco(), request.categoriaId());
-}
+    @PutMapping("/{id}")
+    public Produto atualizar(@PathVariable Long id, @Valid @RequestBody ProdutoRequest request) {
+        return service.atualizar(id, request.nome(), request.preco(), request.categoriaId());
+    }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable Long id) {

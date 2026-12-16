@@ -38,9 +38,16 @@ async function apiFetch(url, options = {}) {
         : await response.text();
 
     if (!response.ok) {
-        const msg = (typeof data === 'object' && data !== null)
-            ? (data.message || data.erro || data.error || JSON.stringify(data))
-            : (data || 'Erro ao processar a solicitação.');
+        let msg = 'Erro ao processar a solicitação.';
+        if (typeof data === 'object' && data !== null) {
+            if (data.campos && Object.keys(data.campos).length > 0) {
+                msg = Object.values(data.campos).join(' | ');
+            } else {
+                msg = data.mensagem || data.message || data.erro || data.error || JSON.stringify(data);
+            }
+        } else if (data) {
+            msg = data;
+        }
         throw new Error(msg);
     }
 
@@ -56,7 +63,6 @@ function formatarDataHora(isoString) {
     const data = new Date(isoString);
     return isNaN(data) ? isoString : data.toLocaleString('pt-BR');
 }
-
 
 document.addEventListener('DOMContentLoaded', () => {
     const path = window.location.pathname;
@@ -114,7 +120,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-
 async function carregarDashboard() {
     try {
         const [cats, prods, movs] = await Promise.all([
@@ -129,7 +134,6 @@ async function carregarDashboard() {
         mostrarAlerta(err.message, 'error');
     }
 }
-
 
 let listaCategorias = [];
 
@@ -156,7 +160,7 @@ function inicializarCategorias() {
                 mostrarAlerta('Categoria cadastrada com sucesso!');
             }
             resetarFormCategoria();
-            carregarCategorias();
+            await carregarCategorias();
         } catch (err) {
             mostrarAlerta(err.message, 'error');
         }
@@ -164,15 +168,20 @@ function inicializarCategorias() {
 
     btnCancelar.addEventListener('click', resetarFormCategoria);
 
-    document.getElementById('btn-buscar-categoria').addEventListener('click', () => {
-        const termo = document.getElementById('busca-categoria').value.trim().toLowerCase();
-        const filtradas = listaCategorias.filter(c => c.nome.toLowerCase().includes(termo));
-        renderizarCategorias(filtradas);
+    document.getElementById('btn-buscar-categoria').addEventListener('click', async () => {
+        const termo = document.getElementById('busca-categoria').value.trim();
+        try {
+            const url = termo ? `${API.categorias}?nome=${encodeURIComponent(termo)}` : API.categorias;
+            const filtradas = await apiFetch(url);
+            renderizarCategorias(filtradas);
+        } catch (err) {
+            mostrarAlerta(err.message, 'error');
+        }
     });
 
-    document.getElementById('btn-limpar-categoria').addEventListener('click', () => {
+    document.getElementById('btn-limpar-categoria').addEventListener('click', async () => {
         document.getElementById('busca-categoria').value = '';
-        renderizarCategorias(listaCategorias);
+        await carregarCategorias();
     });
 }
 
@@ -226,13 +235,13 @@ async function excluirCategoria(id) {
     try {
         await apiFetch(`${API.categorias}/${id}`, { method: 'DELETE' });
         mostrarAlerta('Categoria excluída com sucesso!');
-        carregarCategorias();
+        await carregarCategorias();
     } catch (err) {
         mostrarAlerta(err.message, 'error');
     }
 }
 
-
+let listaProdutos = [];
 
 async function inicializarProdutos() {
     await preencherSelectCategorias();
@@ -244,7 +253,7 @@ async function inicializarProdutos() {
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = document.getElementById('produto-id').value;
-       const payload = {
+        const payload = {
             nome: document.getElementById('produto-nome').value.trim(),
             quantidade: parseInt(document.getElementById('produto-quantidade').value, 10),
             preco: parseFloat(document.getElementById('produto-preco').value),
@@ -260,7 +269,7 @@ async function inicializarProdutos() {
                 mostrarAlerta('Produto cadastrado com sucesso!');
             }
             resetarFormProduto();
-            carregarProdutos();
+            await carregarProdutos();
         } catch (err) {
             mostrarAlerta(err.message, 'error');
         }
@@ -268,15 +277,20 @@ async function inicializarProdutos() {
 
     btnCancelar.addEventListener('click', resetarFormProduto);
 
-    document.getElementById('btn-buscar-produto').addEventListener('click', () => {
-        const termo = document.getElementById('busca-produto').value.trim().toLowerCase();
-        const filtrados = listaProdutos.filter(p => p.nome.toLowerCase().includes(termo));
-        renderizarProdutos(filtrados);
+    document.getElementById('btn-buscar-produto').addEventListener('click', async () => {
+        const termo = document.getElementById('busca-produto').value.trim();
+        try {
+            const url = termo ? `${API.produtos}?nome=${encodeURIComponent(termo)}` : API.produtos;
+            const filtrados = await apiFetch(url);
+            renderizarProdutos(filtrados);
+        } catch (err) {
+            mostrarAlerta(err.message, 'error');
+        }
     });
 
-    document.getElementById('btn-limpar-produto').addEventListener('click', () => {
+    document.getElementById('btn-limpar-produto').addEventListener('click', async () => {
         document.getElementById('busca-produto').value = '';
-        renderizarProdutos(listaProdutos);
+        await carregarProdutos();
     });
 }
 
@@ -332,7 +346,9 @@ function editarProduto(id) {
     if (!prod) return;
     document.getElementById('produto-id').value = id;
     document.getElementById('produto-nome').value = prod.nome;
-    document.getElementById('produto-quantidade').value = prod.quantidade;
+    const inputQtd = document.getElementById('produto-quantidade');
+    inputQtd.value = prod.quantidade;
+    inputQtd.disabled = true;
     document.getElementById('produto-preco').value = prod.preco;
     document.getElementById('produto-categoria').value = prod.categoria?.id ?? prod.categoria?.idCategoria ?? prod.categoriaId ?? '';
     document.getElementById('titulo-form-produto').textContent = `Editar Produto #${id}`;
@@ -342,6 +358,7 @@ function editarProduto(id) {
 function resetarFormProduto() {
     document.getElementById('form-produto').reset();
     document.getElementById('produto-id').value = '';
+    document.getElementById('produto-quantidade').disabled = false;
     document.getElementById('titulo-form-produto').textContent = 'Novo Produto';
     document.getElementById('btn-cancelar-produto').style.display = 'none';
 }
@@ -351,19 +368,18 @@ async function excluirProduto(id) {
     try {
         await apiFetch(`${API.produtos}/${id}`, { method: 'DELETE' });
         mostrarAlerta('Produto excluído com sucesso!');
-        carregarProdutos();
+        await carregarProdutos();
     } catch (err) {
         mostrarAlerta(err.message, 'error');
     }
 }
-
 
 async function inicializarMovimentacoes() {
     await atualizarTelaMovimentacoes();
 
     document.getElementById('form-movimentacao').addEventListener('submit', async (e) => {
         e.preventDefault();
-       const payload = {
+        const payload = {
             produtoId: parseInt(document.getElementById('mov-produto').value, 10),
             tipo: document.getElementById('mov-tipo').value,
             quantidade: parseInt(document.getElementById('mov-quantidade').value, 10)
@@ -409,7 +425,6 @@ async function atualizarTelaMovimentacoes() {
         mostrarAlerta(err.message, 'error');
     }
 }
-
 
 let listaHistorico = [];
 

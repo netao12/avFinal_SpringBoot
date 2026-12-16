@@ -1,8 +1,10 @@
 package com.example.demo.service;
 
 import com.example.demo.exception.RecursoNaoEncontradoException;
+import com.example.demo.exception.RegraNegocioException;
 import com.example.demo.model.Categoria;
 import com.example.demo.repository.CategoriaRepository;
+import com.example.demo.repository.ProdutoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,19 +15,20 @@ import java.util.List;
 public class CategoriaService {
 
     private final CategoriaRepository repository;
+    private final ProdutoRepository produtoRepository;
 
-    public CategoriaService(CategoriaRepository repository) {
+    public CategoriaService(CategoriaRepository repository,
+                            ProdutoRepository produtoRepository) {
         this.repository = repository;
+        this.produtoRepository = produtoRepository;
     }
 
     public List<Categoria> listar(String nome) {
-    if (nome == null || nome.isBlank()) {
-        return repository.findAll();
+        if (nome == null || nome.isBlank()) {
+            return repository.findAll();
+        }
+        return repository.findByNomeContainingIgnoreCase(nome.trim());
     }
-    return repository.findAll().stream()
-            .filter(c -> c.getNome().toLowerCase().contains(nome.toLowerCase()))
-            .toList();
-}
 
     public Categoria buscar(Long id) {
         return repository.findById(id)
@@ -50,6 +53,10 @@ public class CategoriaService {
 
     @Transactional
     public void excluir(Long id) {
-        repository.delete(buscar(id));
+        Categoria categoria = buscar(id);
+        if (produtoRepository.existsByCategoriaId(id)) {
+            throw new RegraNegocioException("Não é possível excluir uma categoria que possui produtos associados");
+        }
+        repository.delete(categoria);
     }
 }

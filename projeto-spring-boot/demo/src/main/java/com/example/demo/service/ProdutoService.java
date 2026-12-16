@@ -1,7 +1,9 @@
 package com.example.demo.service;
 
 import com.example.demo.exception.RecursoNaoEncontradoException;
+import com.example.demo.exception.RegraNegocioException;
 import com.example.demo.model.Produto;
+import com.example.demo.repository.MovimentacaoRepository;
 import com.example.demo.repository.ProdutoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,17 +18,23 @@ public class ProdutoService {
     private final ProdutoRepository repository;
     private final CategoriaService categoriaService;
     private final UsuarioService usuarioService;
+    private final MovimentacaoRepository movimentacaoRepository;
 
     public ProdutoService(ProdutoRepository repository,
                           CategoriaService categoriaService,
-                          UsuarioService usuarioService) {
+                          UsuarioService usuarioService,
+                          MovimentacaoRepository movimentacaoRepository) {
         this.repository = repository;
         this.categoriaService = categoriaService;
         this.usuarioService = usuarioService;
+        this.movimentacaoRepository = movimentacaoRepository;
     }
 
-    public List<Produto> listar() {
-        return repository.findAll();
+    public List<Produto> listar(String nome) {
+        if (nome == null || nome.isBlank()) {
+            return repository.findAll();
+        }
+        return repository.findByNomeContainingIgnoreCase(nome.trim());
     }
 
     public Produto buscar(Long id) {
@@ -58,6 +66,10 @@ public class ProdutoService {
 
     @Transactional
     public void excluir(Long id) {
-        repository.delete(buscar(id));
+        Produto produto = buscar(id);
+        if (movimentacaoRepository.existsByProdutoId(id)) {
+            throw new RegraNegocioException("Não é possível excluir um produto que possui movimentações registradas");
+        }
+        repository.delete(produto);
     }
 }

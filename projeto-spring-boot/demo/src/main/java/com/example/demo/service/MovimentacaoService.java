@@ -26,7 +26,7 @@ public class MovimentacaoService {
     }
 
     public List<Movimentacao> listar() {
-        return repository.findAll();
+        return repository.findAllByOrderByDataHoraDesc();
     }
 
     @Transactional
